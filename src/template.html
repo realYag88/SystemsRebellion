@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Systems Rebellion 〜CROWN & BLOOD〜 試作</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#120d0b; --ink:#efe4cc; --dim:#a8987c; --gold:#d8b44a; --blood:#b3262d; --panel:rgba(30,22,18,.82);
+  --cw:clamp(72px, 12.4vh, 104px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;overflow:hidden}
+button{font-family:inherit}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#3a2418 0%,#1a110d 55%,#0c0807 100%)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* 光の粒 */
+.motes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.motes i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#f3cf7a;opacity:0;
+  box-shadow:0 0 6px #f3cf7a;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-105vh);opacity:0}}
+
+/* ボタン(水晶風) */
+.btn{position:relative;border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;color:#fff;letter-spacing:.05em;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 42%),
+    radial-gradient(ellipse at 50% 120%,var(--b2) 0%,var(--b1) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.6),0 0 0 3px var(--b3);
+  text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.ruby{--b1:#7d1018;--b2:#e0414a;--b3:rgba(224,65,74,.45)}
+.ame{--b1:#3d1d5e;--b2:#9a5ad0;--b3:rgba(154,90,208,.45)}
+.sap{--b1:#12305e;--b2:#3f7fd6;--b3:rgba(63,127,214,.45)}
+.goldb{--b1:#6b4b0c;--b2:#e2b941;--b3:rgba(226,185,65,.5)}
+.btn.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.6),0 0 0 3px var(--b3),0 0 16px var(--b2)}}
+.btn:disabled{filter:grayscale(1) brightness(.6);animation:none;cursor:default}
+
+/* ホーム */
+#home{align-items:center;justify-content:center;gap:12px;padding:24px}
+.title{text-align:center;margin-bottom:18px}
+.title .en{font-size:30px;letter-spacing:.06em;color:#f1dca4;text-shadow:0 0 18px rgba(216,180,74,.45),0 2px 0 #000}
+.title .sub{font-size:16px;color:#d9a7a0;letter-spacing:.2em;margin-top:4px}
+.title .ja{font-size:12px;color:var(--dim);margin-top:10px}
+#home .btn{width:240px;font-size:17px;padding:13px}
+.best{font-size:12px;color:var(--dim);margin-top:8px}
+
+/* 対戦画面 */
+#game{padding:6px 8px 8px;gap:4px}
+.pbar{display:flex;align-items:center;gap:6px;height:34px;flex:none}
+.pbar .who{font-size:14px;font-weight:700;min-width:44px}
+.badge{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 4px;border-radius:13px;font-size:13px;font-weight:700;
+  background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.badge .gem{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#000;
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.6)}
+.badge.medal .gem{background:radial-gradient(circle at 35% 30%,#fff2b8,#d8a92c 60%,#7a5a10)}
+.badge.blood .gem{background:radial-gradient(circle at 35% 30%,#ffb1b1,#c0262e 60%,#5a0a0e)}
+.badge .num{min-width:12px;text-align:center}
+.badge.zero{filter:grayscale(1);opacity:.65}
+.backs{margin-left:auto;display:flex;gap:3px}
+.back{width:18px;height:26px;border-radius:3px;background:linear-gradient(160deg,#3a1d1d,#140909);box-shadow:inset 0 0 0 1px #6b4a2a}
+.iconbtn{width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:var(--ink);font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+
+.histrow{display:flex;gap:4px;height:46px;flex:none;align-items:center}
+.histrow .slot{flex:1;height:44px;border-radius:5px;border:1px dashed rgba(255,255,255,.12)}
+.mini{flex:1;height:44px;border-radius:5px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#000) 0%,color-mix(in srgb,var(--c) 25%,#000) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);cursor:pointer}
+.mini .mn{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#000}
+.mini.day .mn{background:#e6c04f}.mini.night .mn{background:#c63038;color:#fff}
+.mini .mnm{font-size:11px;font-weight:700;margin-top:8px;text-shadow:0 1px 2px #000}
+.mini .mic{font-size:9px;opacity:.85}
+.mini.flip::after{content:"↻";position:absolute;right:2px;top:0;font-size:11px;color:#fff}
+
+.era{flex:none;height:38px;display:flex;align-items:center;gap:8px}
+.era .einfo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.ecard{width:24px;height:36px;border-radius:4px;flex:none;position:relative;
+  background:radial-gradient(circle at 50% 45%,#5a3a1c 0%,#24140c 60%,#140a06 100%);box-shadow:inset 0 0 0 1px #c9a23a,inset 0 0 0 3px #24140c,inset 0 0 0 4px rgba(201,162,58,.5),0 2px 5px rgba(0,0,0,.6)}
+.ecard::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e6c04f;font-weight:800;font-size:15px;text-shadow:0 0 6px rgba(230,192,79,.6)}
+.ecard.gone{visibility:hidden}
+.mini.lit.day{box-shadow:0 0 0 2px #e6c04f,0 0 14px #e6c04f;animation:litp .25s ease-out}
+.mini.lit.night{box-shadow:0 0 0 2px #e0414a,0 0 14px #e0414a;animation:litp .25s ease-out}
+@keyframes litp{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* 時代カードの決着演出 */
+.finale{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(0,0,0,0);transition:background .4s}
+.finale.on{display:flex}
+.finale.dark{background:rgba(0,0,0,.72)}
+.fz-count{display:flex;gap:18px;font-size:20px;font-weight:800;padding:8px 18px;border-radius:12px;background:rgba(10,6,4,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+  -webkit-text-stroke:3px #000;paint-order:stroke fill}
+.fz-count .fd{color:#f0d070}.fz-count .fn{color:#ff8a8a}
+.fz-count b{font-size:28px;display:inline-block;min-width:24px;text-align:center}
+.fz-count b.bump{animation:litp .2s ease-out}
+.fz-card{width:150px;height:225px;perspective:900px;opacity:0}
+.fz-card.show{opacity:1}
+.fz-card .flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.fz-card.flipped .flipper{transform:rotateY(180deg)}
+.fz-card .fb,.fz-card .ff{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.fz-card .fb{background:radial-gradient(circle at 50% 45%,#5a3a1c 0%,#24140c 60%,#140a06 100%);box-shadow:inset 0 0 0 2px #c9a23a,inset 0 0 0 7px #24140c,inset 0 0 0 8px rgba(201,162,58,.55),0 8px 24px rgba(0,0,0,.7)}
+.fz-card .fb::after{content:"時代";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e6c04f;font-size:30px;font-weight:800;letter-spacing:.2em;writing-mode:vertical-rl;text-shadow:0 0 12px rgba(230,192,79,.6)}
+.fz-card .ff{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;
+  box-shadow:inset 0 0 0 2px var(--e1),inset 0 0 0 7px rgba(0,0,0,.4),inset 0 0 0 8px var(--e1),0 0 40px var(--e2)}
+.ff.night{--e1:#e0414a;--e2:rgba(224,65,74,.7);background:radial-gradient(circle at 50% 35%,#7d1018 0%,#2a0508 70%,#120203 100%)}
+.ff.day{--e1:#e6c04f;--e2:rgba(230,192,79,.55);background:radial-gradient(circle at 50% 35%,#3a2c10 0%,#0c0a06 70%,#000 100%)}
+.ff.even{--e1:#b8b0a4;--e2:rgba(200,200,200,.45);background:radial-gradient(circle at 50% 35%,#4a4642 0%,#1c1a18 70%,#0c0b0a 100%)}
+.ff .el{font-size:11px;color:#d8c8a8;letter-spacing:.3em}
+.ff .en{font-size:22px;font-weight:800;line-height:1.25;color:#fff;text-shadow:0 0 10px var(--e2),0 2px 0 #000}
+.ff .ec{font-size:11px;color:#d8c8a8}
+.ff .ev{font-size:14px;font-weight:800;padding:3px 10px;border-radius:10px;background:rgba(0,0,0,.5);color:var(--e1)}
+.fz-score{min-height:52px;font-size:14px;line-height:1.7;text-align:center;opacity:0;transition:opacity .4s}
+.fz-score.show{opacity:1}
+.fz-score b{font-size:17px}
+.fz-skip{position:absolute;bottom:14px;font-size:11px;color:var(--dim)}
+.era .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.era .lab b{color:var(--ink)}
+.era .bar{height:7px;border-radius:4px;background:#2a2320;display:flex;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.era .bar .d{background:linear-gradient(90deg,#8f7020,#e6c04f)}
+.era .bar .n{background:linear-gradient(90deg,#c63038,#6d1016);margin-left:auto}
+
+.arena{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+.duel{display:flex;width:100%;justify-content:space-around;align-items:center;flex:1;min-height:0}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;width:48%}
+.side .lbl{font-size:12px;color:var(--dim);height:18px}
+.side .lbl.won{color:#000;background:#e6c04f;border-radius:9px;padding:0 8px;font-weight:700}
+.slotbig{width:calc(var(--cw)*1.55);height:calc(var(--cw)*1.55);display:flex;align-items:center;justify-content:center}
+.vs{font-size:16px;color:#7d6a52;font-weight:700}
+.tags{height:22px;display:flex;gap:4px}
+.tag{white-space:nowrap;font-size:11px;padding:2px 7px;border-radius:10px;background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.tag.day{color:#f0d070}.tag.night{color:#ff8a8a}.tag.reb{color:#d9b0ff;box-shadow:inset 0 0 0 1px #9a5ad0}
+.tag.win{color:#000;background:#e6c04f}
+.coin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;
+  background:radial-gradient(circle at 35% 30%,#fff1c0,#b8902c 65%,#5c4510);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.coin.night{background:radial-gradient(circle at 35% 30%,#ffc2c2,#a3242b 65%,#3d0609)}
+.coin.spin{animation:spin .7s ease-out}
+@keyframes spin{0%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(900deg) translateY(-26px)}100%{transform:rotateY(1800deg) translateY(0)}}
+
+.log{flex:none;height:62px;width:100%;overflow:hidden;font-size:12px;line-height:1.45;padding:5px 8px;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.log .y{color:#ffe08a}.log .c{color:#ffb0b0}.log .s{color:var(--dim)}
+
+.hand{flex:none;display:flex;justify-content:center;gap:12px;height:calc(var(--cw)*1.5 + 8px);align-items:center}
+.hand .card{cursor:pointer;transition:transform .15s, box-shadow .15s}
+.hand .card.sel{transform:translateY(-6px);box-shadow:0 0 0 2px #e6c04f,0 0 18px rgba(230,192,79,.6)}
+.hand.locked .card{opacity:.45;cursor:default}
+.actions{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;height:46px}
+.actions .btn{height:44px}
+.actions .full{grid-column:1/3}
+
+/* 縦が短い画面(iPhone SEのブラウザなど) */
+@media (max-height:640px){
+  :root{--cw:clamp(54px, 11vh, 104px)}
+  #game{gap:3px;padding:4px 8px 6px}
+  .pbar{height:28px}
+  .badge{height:22px;font-size:12px}
+  .histrow{height:36px}.histrow .slot,.mini{height:34px}
+  .mini .mnm{font-size:10px;margin-top:6px}.mini .mic{display:none}
+  .era{height:32px}.ecard{width:20px;height:30px}
+  .log{height:50px;font-size:11px;line-height:1.4;padding:4px 8px}
+  .side{gap:3px}.tags{height:20px}
+  .actions{height:42px}.actions .btn{height:40px;font-size:14px}
+}
+/* カード */
+.card{--w:var(--cw);width:var(--w);height:calc(var(--w)*1.5);border-radius:calc(var(--w)*.07);position:relative;flex:none;overflow:hidden;
+  background:#1b1310;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.2);
+  transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.card.l{--w:calc(var(--cw)*1.0)}
+.card.sw{transform:rotate(90deg)}
+.card.night{transform:rotate(180deg)}
+.card .half{position:absolute;left:0;right:0;height:45%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(var(--w)*.15);text-align:center}
+.card .top{top:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff3d0) 0%,color-mix(in srgb,var(--c) 55%,#20140e) 100%);color:#1c120c}
+.card .bot{bottom:0;transform:rotate(180deg);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 35%,#000) 0%,color-mix(in srgb,var(--c) 20%,#2a0508) 100%);color:#f5d9d0}
+.card .band{position:absolute;left:0;right:0;top:45%;height:10%;background:linear-gradient(180deg,#e6c04f 0%,#2a1c10 18%,#140c08 50%,#2a0a0c 82%,#c63038 100%)}
+.card .cn{position:absolute;left:calc(var(--w)*.05);top:calc(var(--w)*.05);width:calc(var(--w)*.22);height:calc(var(--w)*.22);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--w)*.14);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.card .top .cn{background:#e6c04f;color:#2a1a05}
+.card .bot .cn{background:#c63038;color:#fff}
+.card .cs{position:absolute;right:calc(var(--w)*.06);top:calc(var(--w)*.05);font-size:calc(var(--w)*.14)}
+.card .nm{font-size:calc(var(--w)*.19);font-weight:800;letter-spacing:.05em}
+.card .tx{font-size:calc(var(--w)*.088);line-height:1.25;margin-top:calc(var(--w)*.03);padding:0 calc(var(--w)*.06);font-weight:600}
+.card.back{background:repeating-linear-gradient(45deg,#2b1414 0 6px,#211010 6px 12px);box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 2px #6b4a2a}
+.card.back::after{content:"SR";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.28);color:#8a6a3a;font-weight:800;letter-spacing:.1em}
+.card.winner{box-shadow:0 0 0 2px #e6c04f,0 0 22px rgba(230,192,79,.75)}
+
+/* 浮かぶ数字 */
+.float{position:absolute;font-weight:800;font-size:16px;pointer-events:none;animation:floatUp 1.3s ease-out forwards;
+  -webkit-text-stroke:3px #000;paint-order:stroke fill}
+@keyframes floatUp{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+
+/* シート */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+.veil.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;background:linear-gradient(180deg,#2a1d17,#160f0c);border-radius:16px 16px 0 0;
+  padding:16px 16px 18px;box-shadow:0 -4px 20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);overflow:auto;z-index:21;display:none}
+.sheet.on{display:block;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:18px;margin-bottom:10px;color:#f1dca4}
+.sheet .row{display:flex;gap:8px;margin-top:12px}
+.sheet .row .btn{flex:1}
+.facebox{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:8px;border-radius:8px;background:rgba(0,0,0,.35)}
+.facebox .k{font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;flex:none}
+.facebox .k.day{background:#e6c04f;color:#2a1a05}.facebox .k.night{background:#c63038;color:#fff}
+.facebox b{font-size:15px}.facebox p{font-size:13px;color:#e8dcc4;margin-top:3px;line-height:1.5}
+
+.result .era-big{text-align:center;font-size:22px;font-weight:800;margin:4px 0;color:#f1dca4}
+.result .era-sub{text-align:center;font-size:13px;color:var(--dim)}
+.result table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.result td,.result th{padding:6px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}
+.result th{color:var(--dim);font-weight:600}
+.result .verdict{text-align:center;font-size:20px;font-weight:800;margin-top:12px}
+
+/* ルール・設定・シミュレーション */
+.page{padding:12px 14px;gap:10px}
+.page header{display:flex;align-items:center;gap:10px;flex:none}
+.page header h1{font-size:18px;color:#f1dca4}
+.page .body{flex:1;min-height:0;overflow:auto;background:var(--panel);border-radius:10px;padding:12px;font-size:13px;line-height:1.65;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.page .body h3{font-size:14px;color:#f1dca4;margin:10px 0 4px}
+.page .body h3:first-child{margin-top:0}
+.page .body table{width:100%;border-collapse:collapse;font-size:12px}
+.page .body td,.page .body th{border-bottom:1px solid rgba(255,255,255,.08);padding:4px 3px;text-align:left;vertical-align:top}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.opt .seg{display:flex;gap:6px}
+.opt .seg .btn{padding:7px 10px;font-size:13px}
+.simres .kv{display:flex;justify-content:space-between;padding:3px 0}
+.simres .sbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 8px}
+.simres table td:nth-child(n+2),.simres table th:nth-child(n+2){text-align:right}
+.note{font-size:11px;color:var(--dim);margin-top:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="motes" id="motes"></div>
+
+  <!-- ホーム -->
+  <section class="screen on" id="home">
+    <div class="title">
+      <div class="en">Systems Rebellion</div>
+      <div class="sub">〜CROWN &amp; BLOOD〜</div>
+      <div class="ja">昼と夜の顔を持つ者たちの、2人対戦カードゲーム(試作 v0.2)</div>
+    </div>
+    <button class="btn ruby pulse" id="bPlay">CPUと対戦</button>
+    <button class="btn ame" id="bSim">シミュレーション</button>
+    <button class="btn sap" id="bRules">ルール</button>
+    <button class="btn sap" id="bSettings">設定</button>
+    <div class="best" id="record"></div>
+  </section>
+
+  <!-- 対戦 -->
+  <section class="screen" id="game">
+    <div class="pbar">
+      <span class="who">CPU</span>
+      <span class="badge medal" id="cMedal"><span class="gem">冠</span><span class="num">0</span></span>
+      <span class="badge blood" id="cBlood"><span class="gem">血</span><span class="num">0</span></span>
+      <span class="backs" id="cBacks"></span>
+      <button class="iconbtn" id="bMenu" title="メニュー">≡</button>
+    </div>
+    <div class="histrow" id="cHist"></div>
+    <div class="era" id="era"></div>
+    <div class="arena">
+      <div class="duel">
+        <div class="side">
+          <div class="lbl" id="cLbl">CPU</div>
+          <div class="slotbig" id="cSlot"></div>
+          <div class="tags" id="cTags"></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="side">
+          <div class="lbl" id="pLbl">あなた</div>
+          <div class="slotbig" id="pSlot"></div>
+          <div class="tags" id="pTags"></div>
+        </div>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="histrow" id="pHist"></div>
+    <div class="pbar">
+      <span class="who">あなた</span>
+      <span class="badge medal" id="pMedal"><span class="gem">冠</span><span class="num">0</span></span>
+      <span class="badge blood" id="pBlood"><span class="gem">血</span><span class="num">0</span></span>
+      <span style="margin-left:auto;font-size:13px;color:var(--dim)" id="roundLbl">ラウンド 1/7</span>
+    </div>
+    <div class="hand" id="hand"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <!-- ルール -->
+  <section class="screen page" id="rules">
+    <header><button class="iconbtn" data-back>←</button><h1>ルール</h1></header>
+    <div class="body" id="rulesBody"></div>
+  </section>
+
+  <!-- 設定 -->
+  <section class="screen page" id="settings">
+    <header><button class="iconbtn" data-back>←</button><h1>設定</h1></header>
+    <div class="body" id="settingsBody"></div>
+  </section>
+
+  <!-- シミュレーション -->
+  <section class="screen page" id="sim">
+    <header><button class="iconbtn" data-back>←</button><h1>シミュレーション</h1></header>
+    <div class="body" id="simBody"></div>
+  </section>
+
+  <div class="finale" id="finale">
+    <div class="fz-count"><span class="fd">☀昼側 <b id="fDay">0</b></span><span class="fn">夜側 <b id="fNight">0</b>☾</span></div>
+    <div class="fz-card" id="fCard"><div class="flipper"><div class="fb"></div><div class="ff" id="fFront"></div></div></div>
+    <div class="fz-score" id="fScore"></div>
+    <div class="fz-skip">タップで飛ばす</div>
+  </div>
+  <div class="veil" id="veil"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+/*ENGINE*/
+</script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const C = SR.CARDS;
+
+// ---- 設定 ----
+const DEF = { startMedals: 0, handSize: 2, cpu: 'smart', sound: true, eraHint: false };
+let ST = Object.assign({}, DEF);
+try { ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem('caprame-sr-settings') || '{}')); } catch (e) {}
+function saveST(){ try { localStorage.setItem('caprame-sr-settings', JSON.stringify(ST)); } catch (e) {} }
+let REC = { win: 0, lose: 0, draw: 0 };
+try { REC = Object.assign(REC, JSON.parse(localStorage.getItem('caprame-sr-record') || '{}')); } catch (e) {}
+function saveREC(){ try { localStorage.setItem('caprame-sr-record', JSON.stringify(REC)); } catch (e) {} }
+
+// ---- 効果音(Web Audio) ----
+let AC = null;
+function audioOn(){ if (!AC && ST.sound) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } }
+function tone(f, d, type, vol, delay){
+  if (!AC || !ST.sound) return;
+  const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+const SFX = {
+  place(){ tone(220, .12, 'triangle', .14); },
+  coin(){ for (let i = 0; i < 6; i++) tone(1400 + i * 120, .05, 'square', .04, i * .07); },
+  rebel(){ tone(180, .3, 'sawtooth', .08); tone(120, .4, 'sawtooth', .06, .08); },
+  win(){ tone(660, .12, 'triangle', .12); tone(880, .18, 'triangle', .12, .1); },
+  lose(){ tone(300, .2, 'triangle', .1); tone(220, .3, 'triangle', .1, .12); },
+  flip(){ tone(520, .08, 'sine', .1); tone(390, .12, 'sine', .1, .07); },
+  end(){ [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .1, i * .12)); },
+};
+
+// ---- 光の粒 ----
+(function(){ const m = $('#motes'); for (let i = 0; i < 14; i++) { const e = document.createElement('i');
+  e.style.left = (Math.random() * 100) + '%'; e.style.animationDuration = (7 + Math.random() * 8) + 's';
+  e.style.animationDelay = (-Math.random() * 12) + 's'; m.appendChild(e); } })();
+
+// ---- 画面切り替え ----
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { show('home'); renderHome(); });
+
+function renderHome(){
+  const t = REC.win + REC.lose + REC.draw;
+  $('#record').textContent = t ? `対CPU戦績：${REC.win}勝 ${REC.lose}敗 ${REC.draw}分` : '';
+}
+
+// ---- カードの描画 ----
+function cardHTML(n, cls){
+  const c = C[n];
+  return `<div class="card ${cls || ''}" style="--c:${c.color}" data-n="${n}">
+    <div class="half top"><div class="cn">${n}</div><div class="cs">☀</div><div class="nm">${c.day.name}</div><div class="tx">${c.day.short}</div></div>
+    <div class="band"></div>
+    <div class="half bot"><div class="cn">${n}</div><div class="cs">☾</div><div class="nm">${c.night.name}</div><div class="tx">${c.night.short}</div></div>
+  </div>`;
+}
+function backHTML(cls){ return `<div class="card back ${cls || ''}"></div>`; }
+function miniHTML(h){
+  const f = C[h.n][h.side];
+  return `<div class="mini ${h.side} ${h.flipped ? 'flip' : ''}" style="--c:${C[h.n].color}" data-n="${h.n}"><div class="mn">${h.n}</div><div class="mnm">${f.name}</div><div class="mic">${h.side === 'day' ? '☀昼側' : '☾夜側'}</div></div>`;
+}
+
+// ---- 詳細シート ----
+function openSheet(html){ $('#sheet').innerHTML = html; $('#sheet').classList.add('on'); $('#veil').classList.add('on'); }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#veil').classList.remove('on'); }
+$('#veil').onclick = () => { if (!S || S.phase !== 'over') closeSheet(); };
+function cardDetail(n){
+  const c = C[n];
+  openSheet(`<h2>${n}：${c.day.name} ／ ${c.night.name}</h2>
+    <div class="facebox"><span class="k day">昼側</span><div><b>${c.day.name}</b><p>${c.day.text}</p></div></div>
+    <div class="facebox"><span class="k night">夜側</span><div><b>${c.night.name}</b><p>${c.night.text}<br>夜側を出したら、返り血を1つ受ける。</p></div></div>
+    <div class="row"><button class="btn sap" id="sClose">閉じる</button></div>`);
+  $('#sClose').onclick = closeSheet;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('.mini, .slotbig .card[data-n]');
+  if (el && el.dataset.n) cardDetail(+el.dataset.n);
+});
+
+// ---- 対戦 ----
+let S = null; // { g, phase, sel, battle, cpuWant, out }
+function newMatch(){
+  audioOn(); clearFinale();
+  const g = SR.newGame({ startMedals: ST.startMedals, handSize: ST.handSize });
+  SR.startRound(g);
+  S = { g, phase: 'choose', sel: null, battle: null, out: null, msgs: [{ k: 's', t: '手札から1枚選んで「出す」。昼側か夜側かは、このあとコインで決まります。' }] };
+  show('game'); render();
+}
+
+function sideTxt(s){ return s === 'day' ? '昼側' : '夜側'; }
+  function coinTxt(s){ return s === 'day' ? '昼' : '夜'; }
+function who(p){ return p === 0 ? 'あなた' : 'CPU'; }
+
+function render(){
+  const g = S.g, P = g.players;
+  // ステータス
+  setBadge('#pMedal', P[0].medals); setBadge('#pBlood', P[0].blood);
+  setBadge('#cMedal', P[1].medals); setBadge('#cBlood', P[1].blood);
+  $('#cBacks').innerHTML = P[1].hand.map(() => '<span class="back"></span>').join('');
+  $('#roundLbl').textContent = `ラウンド ${Math.min(g.round, SR.ROUNDS)}/${SR.ROUNDS}`;
+  // 歴史
+  $('#pHist').innerHTML = histRow(0); $('#cHist').innerHTML = histRow(1);
+  // 時代
+  const c = SR.countEra(g.hist), tot = c.day + c.night;
+  const era = SR.eraOf(c);
+  const eraTxt = !ST.eraHint ? '時代は最後にめくる' : tot === 0 ? 'まだ場にカードがありません' : `このままなら <b>${SR.ERA[era].name}</b>`;
+  $('#era').innerHTML = `<div class="ecard ${S.phase === 'finale' || S.phase === 'over' ? 'gone' : ''}" id="eraCard" title="時代カード"></div>
+    <div class="einfo"><div class="lab"><span>☀昼側 <b>${c.day}</b></span><span>${eraTxt}</span><span>夜側 <b>${c.night}</b>☾</span></div>
+    <div class="bar"><div class="d" style="width:${c.day / 14 * 100}%"></div><div class="n" style="width:${c.night / 14 * 100}%"></div></div></div>`;
+  // 場
+  renderBattle();
+  // 手札
+  const locked = S.phase !== 'choose';
+  $('#hand').className = 'hand' + (locked ? ' locked' : '');
+  $('#hand').innerHTML = P[0].hand.map((n, i) => cardHTML(n, 'l' + (S.sel === i ? ' sel' : ''))).join('');
+  $('#hand').querySelectorAll('.card').forEach((el, i) => el.onclick = () => {
+    if (S.phase !== 'choose') { cardDetail(P[0].hand[i]); return; }
+    S.sel = i; SFX.place(); render();
+  });
+  // ログ
+  $('#log').innerHTML = S.msgs.slice(-4).map(m => `<div class="${m.k}">${m.t}</div>`).join('');
+  renderActions();
+}
+function setBadge(sel, v){ const b = $(sel); b.querySelector('.num').textContent = v; b.classList.toggle('zero', v === 0); }
+function histRow(p){
+  const hs = S.g.hist.filter(h => h.owner === p);
+  let s = hs.map(miniHTML).join('');
+  for (let i = hs.length; i < SR.ROUNDS; i++) s += '<div class="slot"></div>';
+  return s;
+}
+function renderBattle(){
+  const b = S.battle;
+  for (const p of [0, 1]) { const l = p === 0 ? '#pLbl' : '#cLbl'; const won = b && b.winner === p; $(l).textContent = (p === 0 ? 'あなた' : 'CPU') + (won ? '　勝利' : ''); $(l).classList.toggle('won', won); }
+  if (!b) { $('#pSlot').innerHTML = ''; $('#cSlot').innerHTML = ''; $('#pTags').innerHTML = ''; $('#cTags').innerHTML = ''; return; }
+  for (const p of [0, 1]) {
+    const slot = p === 0 ? '#pSlot' : '#cSlot', tags = p === 0 ? '#pTags' : '#cTags';
+    let cls = b.side[p] ? (b.side[p] === 'night' ? 'night' : '') : 'sw';
+    if (b.winner === p) cls += ' winner';
+    $(slot).innerHTML = b.hidden ? backHTML() : cardHTML(b.card[p], cls);
+    let t = '';
+    if (b.coin[p]) t += `<span class="coin ${b.coin[p]} ${b.spin ? 'spin' : ''}">${b.coin[p] === 'day' ? '☀' : '☾'}</span>`;
+    if (b.rebel[p]) t += '<span class="tag reb">反逆</span>';
+    if (b.side[p] && b.showSide) t += `<span class="tag ${b.side[p]}">${sideTxt(b.side[p])}・${C[b.card[p]][b.side[p]].name}</span>`;
+    $(tags).innerHTML = t;
+  }
+}
+function renderActions(){
+  const a = $('#actions'), P = S.g.players;
+  let h = '';
+  switch (S.phase) {
+    case 'choose': h = `<button class="btn ruby full ${S.sel !== null ? 'pulse' : ''}" id="aPlay" ${S.sel === null ? 'disabled' : ''}>出す</button>`; break;
+    case 'revealed': h = '<button class="btn goldb full pulse" id="aCoin">運命のコインを投げる</button>'; break;
+    case 'rebel': h = `<button class="btn ame" id="aRebel" ${P[0].medals > 0 ? '' : 'disabled'}>反逆する(勲章−1)</button><button class="btn ruby" id="aObey">従う</button>`; break;
+    case 'anat': h = '<button class="btn ame" id="aAnatY">返り血−1で数値5</button><button class="btn ruby" id="aAnatN">使わない</button>'; break;
+    case 'result': h = `<button class="btn ruby full pulse" id="aNext">${S.g.over ? '結果を見る' : '次のラウンドへ'}</button>`; break;
+  }
+  a.innerHTML = h;
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on('#aPlay', doPlay); on('#aCoin', doCoin);
+  on('#aRebel', () => doRebel(true)); on('#aObey', () => doRebel(false));
+  on('#aAnatY', () => doAnat(true)); on('#aAnatN', () => doAnat(false));
+  on('#aNext', doNext);
+}
+
+function doPlay(){
+  audioOn();
+  const g = S.g;
+  const cIdx = SR.aiChooseCard(g, 1, ST.cpu); // CPUは先に決める(あなたのカードは見ない)
+  SR.playCard(g, 0, S.sel); SR.playCard(g, 1, cIdx);
+  S.sel = null;
+  S.battle = { card: g.cur.card.slice(), coin: [null, null], side: [null, null], rebel: [false, false], hidden: true, winner: null };
+  S.phase = 'wait'; S.msgs = [{ k: 's', t: '2人同時に表にします…' }];
+  SFX.place(); render();
+  setTimeout(() => {
+    S.battle.hidden = false; S.phase = 'revealed';
+    S.msgs = [{ k: 's', t: `CPU：${g.cur.card[1]} ／ あなた：${g.cur.card[0]}。数値は見えたが、昼側か夜側かはまだ決まっていない。` }];
+    SFX.flip(); render();
+  }, 450);
+}
+
+function doCoin(){
+  const g = S.g;
+  SR.tossCoins(g);
+  S.battle.coin = g.cur.coin.slice(); S.battle.spin = true;
+  S.phase = 'wait'; SFX.coin(); render();
+  setTimeout(() => {
+    S.battle.spin = false;
+    S.battle.side = g.cur.side.slice(); S.battle.showSide = true;
+    S.cpuWant = SR.aiRebel(g, 1, ST.cpu); // CPUも同時に決める(あなたの選択は見ない)
+    S.phase = 'rebel';
+    const P = g.players;
+    S.msgs = [
+      { k: 'y', t: `あなたのコイン：${coinTxt(g.cur.coin[0])} → ${C[g.cur.card[0]][g.cur.side[0]].name}(${sideTxt(g.cur.side[0])})` },
+      { k: 'c', t: `CPUのコイン：${coinTxt(g.cur.coin[1])} → ${C[g.cur.card[1]][g.cur.side[1]].name}(${sideTxt(g.cur.side[1])})` },
+      { k: 's', t: P[0].medals > 0 ? '勲章を1つ払って反逆する(上下を入れ替える)か、運命に従うか。' : '勲章がないので反逆できません。' },
+    ];
+    render();
+  }, 750);
+}
+
+function doRebel(want){
+  const g = S.g;
+  const done = SR.applyRebels(g, [want, S.cpuWant]);
+  S.battle.rebel = done.slice(); S.battle.side = g.cur.side.slice();
+  S.msgs = [];
+  S.msgs.push({ k: 'y', t: done[0] ? 'あなたは勲章を1つ払って反逆した！' : 'あなたは運命に従った。' });
+  S.msgs.push({ k: 'c', t: done[1] ? 'CPUは勲章を1つ払って反逆した！' : 'CPUは運命に従った。' });
+  if (done[0] || done[1]) SFX.rebel();
+  if (SR.canAnatomist(g, 0)) {
+    S.phase = 'anat';
+    S.msgs.push({ k: 's', t: '解剖医：返り血を1つ捨てて、数値を5にしますか？' });
+    render();
+  } else { render(); setTimeout(() => doAnat(false), done[0] || done[1] ? 650 : 250); }
+}
+
+function doAnat(use){
+  const g = S.g;
+  g.cur.anat = [use && SR.canAnatomist(g, 0), SR.aiAnatomist(g, 1)];
+  const before = g.players.map(p => ({ m: p.medals, b: p.blood }));
+  const out = SR.resolve(g);
+  S.out = out;
+  S.battle.winner = out.winner;
+  S.phase = 'result';
+  const msgs = [];
+  msgs.push({ k: 's', t: out.winner === null ? `${out.val[1]} 対 ${out.val[0]}：引き分け` : `${out.val[1]} 対 ${out.val[0]}：${who(out.winner)}の勝ち` });
+  for (const e of out.ev) msgs.push({ k: e.p === 0 ? 'y' : 'c', t: `${who(e.p)}｜${e.t}` });
+  const d = g.players.map((p, i) => `${who(i)} 勲章${fmt(p.medals - before[i].m)} 返り血${fmt(p.blood - before[i].b)}`);
+  msgs.push({ k: 's', t: d.join(' ／ ') });
+  S.msgs = msgs;
+  if (out.winner === 0) SFX.win(); else if (out.winner === 1) SFX.lose();
+  if (out.flipped && out.flipped.length) setTimeout(SFX.flip, 300);
+  render();
+  floats(before);
+  if (msgs.length > 4) { // 長いときは全部見られるように
+    $('#log').innerHTML = msgs.map(m => `<div class="${m.k}">${m.t}</div>`).join('');
+    $('#log').style.overflow = 'auto';
+  }
+}
+function fmt(v){ return v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '±0'; }
+function floats(before){
+  const P = S.g.players;
+  [[0, '#pMedal', 'm', '#ffe08a'], [0, '#pBlood', 'b', '#ff8a8a'], [1, '#cMedal', 'm', '#ffe08a'], [1, '#cBlood', 'b', '#ff8a8a']].forEach(([p, sel, k, col]) => {
+    const v = (k === 'm' ? P[p].medals : P[p].blood) - before[p][k];
+    if (!v) return;
+    const el = $(sel), r = el.getBoundingClientRect(), ar = $('#app').getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'float'; f.style.color = col;
+    f.style.left = (r.left - ar.left + 10) + 'px'; f.style.top = (r.top - ar.top - 6) + 'px';
+    f.textContent = fmt(v); $('#app').appendChild(f); setTimeout(() => f.remove(), 1400);
+  });
+}
+
+function doNext(){
+  $('#log').style.overflow = 'hidden';
+  if (S.g.over) { runFinale(); return; }
+  SR.startRound(S.g);
+  S.battle = null; S.phase = 'choose';
+  S.msgs = [{ k: 's', t: `ラウンド${S.g.round}：手札から1枚選んで「出す」。` }];
+  render();
+}
+
+// ---- 時代カードの決着演出 ----
+let FT = [];
+function T(fn, ms){ FT.push(setTimeout(fn, ms)); }
+function clearFinale(){ FT.forEach(clearTimeout); FT = []; const f = $('#finale'); f.className = 'finale'; $('#fCard').className = 'fz-card'; $('#fCard').style.transform = ''; $('#fCard').style.transition = ''; $('#fScore').className = 'fz-score'; }
+function runFinale(){
+  const g = S.g, f = g.final, P = g.players;
+  S.phase = 'finale'; S.resultShown = false; render();
+  $('#actions').innerHTML = '';
+  const fin = $('#finale'), card = $('#fCard');
+  $('#fDay').textContent = '0'; $('#fNight').textContent = '0'; $('#fScore').innerHTML = '';
+  const ERA_FACE = { night: '夜側が多い', day: '昼側が多い', even: '昼側と夜側が同数' };
+  const vt = f.eraValue > 0 ? '+1' : f.eraValue < 0 ? '−1' : '0';
+  const name = f.eraName.replace('血塗られた', '血塗られた<br>').replace('暗黒の', '暗黒の<br>');
+  $('#fFront').className = 'ff ' + f.era;
+  $('#fFront').innerHTML = `<div class="el">時 代</div><div class="en">${name}</div><div class="ec">${ERA_FACE[f.era]}</div><div class="ev">返り血1つ ${vt}点</div>`;
+  fin.classList.add('on');
+  fin.onclick = () => { finishFinale(); };
+  // ① 場の14枚を1枚ずつ数える(ラウンド順、CPU→あなた)
+  const cm = document.querySelectorAll('#cHist .mini'), pm = document.querySelectorAll('#pHist .mini');
+  const order = [];
+  for (let r = 0; r < SR.ROUNDS; r++) { if (cm[r]) order.push(cm[r]); if (pm[r]) order.push(pm[r]); }
+  let d = 0, n = 0;
+  const step = 95;
+  order.forEach((el, i) => T(() => {
+    el.classList.add('lit');
+    const isDay = el.classList.contains('day');
+    if (isDay) d++; else n++;
+    const b = isDay ? $('#fDay') : $('#fNight');
+    b.textContent = isDay ? d : n; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+    tone(isDay ? 880 : 330, .07, 'triangle', .1);
+  }, 200 + i * step));
+  const t1 = 200 + order.length * step + 250;
+  // ② 時代カードが場から中央へ
+  T(() => {
+    fin.classList.add('dark');
+    const from = $('#eraCard').getBoundingClientRect(), to = card.getBoundingClientRect();
+    const dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+    card.style.transition = 'none';
+    card.style.transform = `translate(${dx}px,${dy}px) scale(${from.width / to.width})`;
+    card.classList.add('show');
+    $('#eraCard').classList.add('gone');
+    void card.offsetWidth;
+    card.style.transition = 'transform .55s cubic-bezier(.3,1.2,.5,1)';
+    card.style.transform = 'none';
+    tone(200, .3, 'sine', .1);
+  }, t1);
+  // ③ めくる
+  T(() => { card.classList.add('flipped'); SFX.flip(); }, t1 + 650);
+  // ④ 得点
+  T(() => {
+    const line = (p, label) => `${label}　勲章 ${P[p].medals} ＋ 返り血 ${P[p].blood}×(${vt}) ＝ <b>${f.score[p]}</b>`;
+    $('#fScore').innerHTML = line(0, 'あなた') + '<br>' + line(1, 'CPU');
+    $('#fScore').classList.add('show');
+    SFX.end();
+  }, t1 + 1450);
+  T(() => showResult(), t1 + 2600);
+}
+function finishFinale(){
+  if (S.resultShown) return;
+  FT.forEach(clearTimeout); FT = [];
+  document.querySelectorAll('#cHist .mini, #pHist .mini').forEach(m => m.classList.add('lit'));
+  const f = S.g.final;
+  $('#fDay').textContent = f.count.day; $('#fNight').textContent = f.count.night;
+  const card = $('#fCard'); card.style.transition = 'none'; card.style.transform = 'none'; card.classList.add('show', 'flipped');
+  $('#eraCard') && $('#eraCard').classList.add('gone');
+  $('#finale').classList.add('dark');
+  showResult();
+}
+
+function showResult(){
+  const g = S.g, f = g.final, P = g.players;
+  if (S.resultShown) return;
+  S.resultShown = true;
+  S.phase = 'over';
+  $('#finale').onclick = null;
+  const v = f.eraValue, vt = v > 0 ? '+1' : v < 0 ? '−1' : '0';
+  let verdict, cls;
+  if (f.winner === 0) { verdict = 'あなたの勝ち'; REC.win++; }
+  else if (f.winner === 1) { verdict = 'CPUの勝ち'; REC.lose++; }
+  else { verdict = '引き分け'; REC.draw++; }
+  saveREC(); SFX.end();
+  openSheet(`<div class="result">
+    <div class="era-sub">場の歴史 ☀昼側 ${f.count.day} ／ 夜側 ${f.count.night}☾</div>
+    <div class="era-big">${f.eraName}</div>
+    <div class="era-sub">返り血1つ = ${vt}点</div>
+    <table><tr><th></th><th>勲章</th><th>返り血</th><th>得点</th></tr>
+      <tr><td>あなた</td><td>${P[0].medals}</td><td>${P[0].blood} × ${vt}</td><td><b>${f.score[0]}</b></td></tr>
+      <tr><td>CPU</td><td>${P[1].medals}</td><td>${P[1].blood} × ${vt}</td><td><b>${f.score[1]}</b></td></tr></table>
+    <div class="verdict" style="color:${f.winner === 0 ? '#ffe08a' : f.winner === 1 ? '#ff8a8a' : '#ddd'}">${verdict}</div>
+    ${f.score[0] === f.score[1] && f.winner !== null ? '<div class="era-sub">同点のため、返り血の少ない方の勝ち</div>' : ''}
+    <div class="row"><button class="btn ruby pulse" id="rAgain">もう一度</button><button class="btn sap" id="rHome">ホーム</button></div>
+  </div>`);
+  $('#rAgain').onclick = () => { closeSheet(); clearFinale(); newMatch(); };
+  $('#rHome').onclick = () => { closeSheet(); clearFinale(); show('home'); renderHome(); };
+}
+
+// メニュー
+$('#bMenu').onclick = () => {
+  openSheet(`<h2>メニュー</h2>
+    <div class="row"><button class="btn sap" id="mRules">ルール</button><button class="btn sap" id="mList">効果一覧</button></div>
+    <div class="row"><button class="btn ame" id="mRestart">最初から</button><button class="btn ruby" id="mHome">ホームへ</button></div>
+    <div class="row"><button class="btn sap" id="mClose">閉じる</button></div>`);
+  $('#mClose').onclick = closeSheet;
+  $('#mRules').onclick = () => { openSheet(`<h2>ルール</h2><div style="font-size:13px;line-height:1.65">${RULES_SHORT}</div><div class="row"><button class="btn sap" id="sClose">閉じる</button></div>`); $('#sClose').onclick = closeSheet; };
+  $('#mList').onclick = () => { openSheet(`<h2>効果一覧</h2>${effectTable()}<div class="row"><button class="btn sap" id="sClose">閉じる</button></div>`); $('#sClose').onclick = closeSheet; };
+  $('#mRestart').onclick = () => { closeSheet(); newMatch(); };
+  $('#mHome').onclick = () => { closeSheet(); show('home'); renderHome(); };
+};
+
+// ---- ルール ----
+function effectTable(){
+  let s = '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th style="text-align:left">数</th><th style="text-align:left">☀昼側</th><th style="text-align:left">☾夜側</th></tr>';
+  for (let n = 7; n >= 1; n--) {
+    const c = C[n];
+    s += `<tr><td style="padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.08)"><b>${n}</b></td><td style="padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.08)"><b>${c.day.name}</b><br>${c.day.text}</td><td style="padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.08)"><b>${c.night.name}</b><br>${c.night.text}</td></tr>`;
+  }
+  return s + '</table>';
+}
+const RULES_SHORT = `
+<b>目的</b>：7ラウンド後、得点の多い方が勝ち。<br>
+<b>流れ</b>：①手札から1枚出す → ②同時に表にする → ③各自コインを投げ、昼なら昼側、夜なら夜側を出す → ④反逆：勲章を1つ払えば上下を入れ替えられる(同時に決める) → ⑤数値の大きい方が勝ち、勲章を1つ得る → ⑥上にした側の効果を処理。夜側を出したら返り血を1つ受ける → ⑦カードを向きのまま「歴史」に並べ、1枚引く。<br>
+<b>終了</b>：場の14枚で昼側と夜側の多い方で「時代」が決まる。夜側が多い＝血塗られた戴冠式(返り血1つ+1点)、昼側が多い＝暗黒の粛清(返り血1つ−1点)、同数＝均衡(0点)。<br>
+<b>得点</b>＝勲章＋返り血×時代の価値。同点なら返り血の少ない方の勝ち。`;
+function renderRules(){
+  $('#rulesBody').innerHTML = `
+  <h3>ゲームの目的</h3>7ラウンドの後、得点の多いプレイヤーが勝ちです。
+  <h3>カードの見方</h3>1枚のカードの上半分が昼側(☀)、下半分が夜側(☾)です。上にして出した側の効果だけを使います。
+  <h3>ラウンドの流れ</h3>
+  ① <b>出す</b>：手札から1枚選び、横向き・裏向きで出す<br>
+  ② <b>公開</b>：2人同時に表にする(昼側か夜側かはまだ決まっていない)<br>
+  ③ <b>運命のコイン</b>：各自コインを投げる。昼なら昼側、夜なら夜側を出す(上に向ける)<br>
+  ④ <b>反逆</b>：勲章を1つ握るか、何も持たずに手を握り、同時に開く。勲章を握っていたら、それを払って反逆する(自分のカードの上下を入れ替える)。勲章がなければ反逆できない<br>
+  ⑤ <b>勝負</b>：数値の大きい方が勝ち、勲章を1つ得る。同じ数値なら引き分け<br>
+  ⑥ <b>効果と返り血</b>：上にした側の効果を処理する。夜側を出したら、返り血を1つ受ける<br>
+  ⑦ <b>歴史に残す</b>：向きを変えずに自分の前に並べ、1枚引く
+  <h3>ゲームの終わり</h3>場の14枚のうち、昼側と夜側のどちらが多いかで時代が決まります。<br>
+  夜側が多い：<b>血塗られた戴冠式</b>(返り血1つ +1点)<br>昼側が多い：<b>暗黒の粛清</b>(返り血1つ −1点)<br>同数：<b>均衡</b>(0点)<br>
+  得点 = 勲章 + 返り血 × 時代の価値。同点なら返り血の少ない方の勝ち。
+  <h3>カード効果</h3>${effectTable()}
+  <h3>処理の順番</h3>解剖医 → 勝負 → 医師 → ほかの効果・返り血 → 反転(司教・先導者)
+  <h3>細かいルール</h3>
+  ・反転は向きだけを変える。反転されたカードの効果は再び使われず、受けた返り血もそのまま。反転するカードは自動で選ばれます(どれを選んでも昼側・夜側の数は同じため)<br>
+  ・医師は、解剖医の数値の変更と、夜側を出して受ける返り血1つは無効にできない<br>
+  ・拷問官は、相手の勲章が0なら奪えない<br>
+  ・殉教者：勝った方は、そのラウンドに得る勲章(効果の分も含む)の代わりに返り血を2つ受ける。拷問官の「奪う」も起きない`;
+}
+
+// ---- 設定 ----
+function renderSettings(){
+  const seg = (key, vals) => `<div class="seg">${vals.map(([v, l]) => `<button class="btn ${ST[key] === v ? 'goldb' : 'sap'}" data-k="${key}" data-v='${JSON.stringify(v)}'>${l}</button>`).join('')}</div>`;
+  $('#settingsBody').innerHTML = `
+    <div class="opt"><span>開始時の勲章</span>${seg('startMedals', [[0, '0枚'], [1, '1枚']])}</div>
+    <div class="opt"><span>手札の枚数</span>${seg('handSize', [[2, '2枚'], [3, '3枚']])}</div>
+    <div class="opt"><span>CPUの強さ</span>${seg('cpu', [['smart', '強い'], ['random', '弱い']])}</div>
+    <div class="opt"><span>効果音</span>${seg('sound', [[true, 'オン'], [false, 'オフ']])}</div>
+    <div class="opt"><span>時代の予想表示</span>${seg('eraHint', [[false, 'オフ'], [true, 'オン']])}</div>
+    <div class="note">開始時の勲章・手札の枚数は、テストで調整案を試すための設定です(ルール案v0.2の標準は 勲章0枚・手札2枚)。<br>時代の予想表示をオンにすると、対戦中に「このままなら〇〇」と表示します。</div>`;
+  $('#settingsBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    ST[b.dataset.k] = JSON.parse(b.dataset.v); saveST(); if (b.dataset.k === 'sound') audioOn(); renderSettings();
+  });
+}
+
+// ---- シミュレーション ----
+const LV = [['smart', '強い'], ['random', 'ランダム'], ['never', '反逆しない'], ['always', 'いつも反逆']];
+let SIM = { a: 'smart', b: 'smart', n: 1000 };
+function renderSim(res){
+  const seg = (key, vals) => `<div class="seg">${vals.map(([v, l]) => `<button class="btn ${SIM[key] === v ? 'goldb' : 'sap'}" data-sk="${key}" data-v='${JSON.stringify(v)}'>${l}</button>`).join('')}</div>`;
+  let h = `
+    <div class="opt" style="flex-wrap:wrap;gap:6px"><span>P1</span>${seg('a', LV)}</div>
+    <div class="opt" style="flex-wrap:wrap;gap:6px"><span>P2</span>${seg('b', LV)}</div>
+    <div class="opt"><span>試合数</span>${seg('n', [[500, '500'], [1000, '1000'], [3000, '3000']])}</div>
+    <div class="note">設定画面の「開始時の勲章：${ST.startMedals}枚」「手札：${ST.handSize}枚」で回します。</div>
+    <div class="row" style="margin-top:10px"><button class="btn ruby pulse" id="simRun" style="width:100%">実行</button></div>
+    <div class="simres" id="simRes"></div>`;
+  $('#simBody').innerHTML = h;
+  $('#simBody').querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { SIM[b.dataset.sk] = JSON.parse(b.dataset.v); renderSim(res); });
+  $('#simRun').onclick = () => {
+    $('#simRes').innerHTML = '<div class="note">計算中…</div>';
+    setTimeout(() => { const r = SR.runSimulation({ startMedals: ST.startMedals, handSize: ST.handSize }, [SIM.a, SIM.b], SIM.n, (Date.now() % 100000) + 1); renderSim(r); }, 30);
+  };
+  if (res) $('#simRes').innerHTML = simReport(res);
+}
+function pc(a, b){ return (100 * a / b).toFixed(1) + '%'; }
+function simReport(s){
+  const N = s.games, lv = Object.fromEntries(LV);
+  const rows = Object.values(s.faces).sort((a, b) => b.n - a.n || (a.side === 'day' ? -1 : 1));
+  return `<h3>結果(${N}試合)</h3>
+  <div class="kv"><span>P1(${lv[SIM.a]})の勝率</span><b>${pc(s.wins[0], N)}</b></div>
+  <div class="kv"><span>P2(${lv[SIM.b]})の勝率</span><b>${pc(s.wins[1], N)}</b></div>
+  <div class="kv"><span>引き分け</span><b>${pc(s.draws, N)}</b></div>
+  <h3>時代</h3>
+  <div class="sbar"><div style="width:${s.era.night / N * 100}%;background:#c63038"></div><div style="width:${s.era.even / N * 100}%;background:#777"></div><div style="width:${s.era.day / N * 100}%;background:#e6c04f"></div></div>
+  <div class="kv"><span>血塗られた戴冠式 / 均衡 / 暗黒の粛清</span><b>${pc(s.era.night, N)} / ${pc(s.era.even, N)} / ${pc(s.era.day, N)}</b></div>
+  <h3>1試合あたり(P1 / P2)</h3>
+  <div class="kv"><span>反逆</span><b>${(s.rebels[0] / N).toFixed(2)} / ${(s.rebels[1] / N).toFixed(2)}</b></div>
+  <div class="kv"><span>勲章</span><b>${(s.medals[0] / N).toFixed(2)} / ${(s.medals[1] / N).toFixed(2)}</b></div>
+  <div class="kv"><span>返り血</span><b>${(s.blood[0] / N).toFixed(2)} / ${(s.blood[1] / N).toFixed(2)}</b></div>
+  <div class="kv"><span>得点</span><b>${(s.score[0] / N).toFixed(2)} / ${(s.score[1] / N).toFixed(2)}</b></div>
+  <h3>面ごと(両プレイヤー合計)</h3>
+  <table><tr><th>面</th><th>回数</th><th>勝率</th><th>勲章差</th><th>返り血</th></tr>
+  ${rows.map(r => `<tr><td>${r.n} ${r.side === 'day' ? '☀' : '☾'}${r.name}</td><td>${r.played}</td><td>${pc(r.won, r.played)}</td><td>${(r.medal / r.played).toFixed(2)}</td><td>${(r.blood / r.played).toFixed(2)}</td></tr>`).join('')}
+  </table>
+  <div class="note">勲章差：その面を出したラウンドで、自分が得た勲章−相手が得た勲章の平均。返り血：その面を出したラウンドに自分が受けた返り血の平均。</div>`;
+}
+
+// ---- ホームのボタン ----
+$('#bPlay').onclick = newMatch;
+$('#bRules').onclick = () => { audioOn(); renderRules(); show('rules'); };
+$('#bSettings').onclick = () => { audioOn(); renderSettings(); show('settings'); };
+$('#bSim').onclick = () => { audioOn(); renderSim(); show('sim'); };
+renderHome();
+
+// テスト用
+window.__SR_UI = { get S(){ return S; }, runFinale, finishFinale, newMatch, doPlay, doCoin, doRebel, doAnat, doNext, render };
+})();
+</script>
+</body>
+</html>
