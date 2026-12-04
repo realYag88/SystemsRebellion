@@ -72,7 +72,10 @@ button{font-family:inherit}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);cursor:pointer}
 .mini .mn{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#000}
 .mini.day .mn{background:#e6c04f}.mini.night .mn{background:#c63038;color:#fff}
-.mini .mnm{font-size:11px;font-weight:700;margin-top:8px;text-shadow:0 1px 2px #000}
+.mini .mnm{font-size:11px;font-weight:700;margin-top:8px;text-shadow:0 1px 2px #000,0 0 3px #000;position:relative;z-index:1}
+.mini.img{background-size:cover;background-position:center 22%}
+.mini.img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65))}
+.mini .mn{z-index:1}.mini .mic{position:relative;z-index:1;text-shadow:0 1px 2px #000}
 .mini .mic{font-size:9px;opacity:.85}
 .mini.flip::after{content:"↻";position:absolute;right:2px;top:0;font-size:11px;color:#fff}
 
@@ -170,17 +173,21 @@ button{font-family:inherit}
 .card.l{--w:calc(var(--cw)*1.0)}
 .card.sw{transform:rotate(90deg)}
 .card.night{transform:rotate(180deg)}
-.card .half{position:absolute;left:0;right:0;height:45%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(var(--w)*.15);text-align:center}
-.card .top{top:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff3d0) 0%,color-mix(in srgb,var(--c) 55%,#20140e) 100%);color:#1c120c}
-.card .bot{bottom:0;transform:rotate(180deg);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 35%,#000) 0%,color-mix(in srgb,var(--c) 20%,#2a0508) 100%);color:#f5d9d0}
-.card .band{position:absolute;left:0;right:0;top:45%;height:10%;background:linear-gradient(180deg,#e6c04f 0%,#2a1c10 18%,#140c08 50%,#2a0a0c 82%,#c63038 100%)}
-.card .cn{position:absolute;left:calc(var(--w)*.05);top:calc(var(--w)*.05);width:calc(var(--w)*.22);height:calc(var(--w)*.22);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--w)*.14);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.card .half{position:absolute;left:0;right:0;height:50%;overflow:hidden;text-align:center;background-size:cover;background-position:center 22%;background-color:#2a1c14}
+.card .top{top:0}
+.card .bot{bottom:0;transform:rotate(180deg)}
+.card .half::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.9) 100%)}
+.card .lab{position:absolute;left:0;right:0;bottom:calc(var(--w)*.055);z-index:1;display:flex;flex-direction:column;align-items:center}
+.card .band{position:absolute;left:0;right:0;top:49%;height:2%;z-index:2;background:linear-gradient(180deg,#e6c04f 0 50%,#c63038 50% 100%)}
+.card .cn{position:absolute;z-index:2;left:calc(var(--w)*.05);top:calc(var(--w)*.05);width:calc(var(--w)*.22);height:calc(var(--w)*.22);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--w)*.14);box-shadow:0 1px 3px rgba(0,0,0,.7)}
 .card .top .cn{background:#e6c04f;color:#2a1a05}
 .card .bot .cn{background:#c63038;color:#fff}
-.card .cs{position:absolute;right:calc(var(--w)*.06);top:calc(var(--w)*.05);font-size:calc(var(--w)*.14)}
-.card .nm{font-size:calc(var(--w)*.19);font-weight:800;letter-spacing:.05em}
-.card .tx{font-size:calc(var(--w)*.088);line-height:1.25;margin-top:calc(var(--w)*.03);padding:0 calc(var(--w)*.06);font-weight:600}
+.card .cs{position:absolute;z-index:2;right:calc(var(--w)*.06);top:calc(var(--w)*.04);font-size:calc(var(--w)*.15);text-shadow:0 0 4px #000,0 0 2px #000}
+.card .top .cs{color:#ffe08a}.card .bot .cs{color:#ff9a9a}
+.card .nm{font-size:calc(var(--w)*.17);font-weight:800;letter-spacing:.05em;text-shadow:0 1px 3px #000,0 0 2px #000}
+.card .top .nm{color:#ffe9a8}.card .bot .nm{color:#ffc0c0}
+.card .tx{font-size:calc(var(--w)*.085);line-height:1.2;margin-top:calc(var(--w)*.015);padding:0 calc(var(--w)*.05);font-weight:600;color:#f3ead8;text-shadow:0 1px 2px #000}
 .card.back{background:repeating-linear-gradient(45deg,#2b1414 0 6px,#211010 6px 12px);box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 2px #6b4a2a}
 .card.back::after{content:"SR";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.28);color:#8a6a3a;font-weight:800;letter-spacing:.1em}
 .card.winner{box-shadow:0 0 0 2px #e6c04f,0 0 22px rgba(230,192,79,.75)}
@@ -203,6 +210,7 @@ button{font-family:inherit}
 .facebox{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:8px;border-radius:8px;background:rgba(0,0,0,.35)}
 .facebox .k{font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;flex:none}
 .facebox .k.day{background:#e6c04f;color:#2a1a05}.facebox .k.night{background:#c63038;color:#fff}
+.facebox .fimg{width:112px;aspect-ratio:640/549;object-fit:cover;border-radius:6px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .facebox b{font-size:15px}.facebox p{font-size:13px;color:#e8dcc4;margin-top:3px;line-height:1.5}
 
 .result .era-big{text-align:center;font-size:22px;font-weight:800;margin:4px 0;color:#f1dca4}
@@ -367,18 +375,23 @@ function renderHome(){
 }
 
 // ---- カードの描画 ----
+// 絵(img/カードID.jpg)。読み込めないときはカードの色で表示
+function art(id){ return `img/${id}.jpg`; }
+function halfBg(id, n){ return `background-image:url('${art(id)}'),linear-gradient(180deg,${C[n].color},#1a110d)`; }
 function cardHTML(n, cls){
   const c = C[n];
   return `<div class="card ${cls || ''}" style="--c:${c.color}" data-n="${n}">
-    <div class="half top"><div class="cn">${n}</div><div class="cs">☀</div><div class="nm">${c.day.name}</div><div class="tx">${c.day.short}</div></div>
+    <div class="half top" style="${halfBg(c.day.id, n)}"><div class="cn">${n}</div><div class="cs">☀</div><div class="lab"><div class="nm">${c.day.name}</div><div class="tx">${c.day.short}</div></div></div>
     <div class="band"></div>
-    <div class="half bot"><div class="cn">${n}</div><div class="cs">☾</div><div class="nm">${c.night.name}</div><div class="tx">${c.night.short}</div></div>
+    <div class="half bot" style="${halfBg(c.night.id, n)}"><div class="cn">${n}</div><div class="cs">☾</div><div class="lab"><div class="nm">${c.night.name}</div><div class="tx">${c.night.short}</div></div></div>
   </div>`;
 }
+// 絵を先に読み込んでおく
+(function(){ for (const n in C) for (const s of ['day', 'night']) { const i = new Image(); i.src = art(C[n][s].id); } })();
 function backHTML(cls){ return `<div class="card back ${cls || ''}"></div>`; }
 function miniHTML(h){
   const f = C[h.n][h.side];
-  return `<div class="mini ${h.side} ${h.flipped ? 'flip' : ''}" style="--c:${C[h.n].color}" data-n="${h.n}"><div class="mn">${h.n}</div><div class="mnm">${f.name}</div><div class="mic">${h.side === 'day' ? '☀昼側' : '☾夜側'}</div></div>`;
+  return `<div class="mini img ${h.side} ${h.flipped ? 'flip' : ''}" style="--c:${C[h.n].color};${halfBg(f.id, h.n)}" data-n="${h.n}"><div class="mn">${h.n}</div><div class="mnm">${f.name}</div><div class="mic">${h.side === 'day' ? '☀昼側' : '☾夜側'}</div></div>`;
 }
 
 // ---- 詳細シート ----
@@ -388,8 +401,8 @@ $('#veil').onclick = () => { if (!S || S.phase !== 'over') closeSheet(); };
 function cardDetail(n){
   const c = C[n];
   openSheet(`<h2>${n}：${c.day.name} ／ ${c.night.name}</h2>
-    <div class="facebox"><span class="k day">昼側</span><div><b>${c.day.name}</b><p>${c.day.text}</p></div></div>
-    <div class="facebox"><span class="k night">夜側</span><div><b>${c.night.name}</b><p>${c.night.text}<br>夜側を出したら、返り血を1つ受ける。</p></div></div>
+    <div class="facebox"><img class="fimg" src="${art(c.day.id)}" alt="${c.day.name}"><div><span class="k day">昼側</span> <b>${c.day.name}</b><p>${c.day.text}</p></div></div>
+    <div class="facebox"><img class="fimg" src="${art(c.night.id)}" alt="${c.night.name}"><div><span class="k night">夜側</span> <b>${c.night.name}</b><p>${c.night.text}<br>夜側を出したら、返り血を1つ受ける。</p></div></div>
     <div class="row"><button class="btn sap" id="sClose">閉じる</button></div>`);
   $('#sClose').onclick = closeSheet;
 }
