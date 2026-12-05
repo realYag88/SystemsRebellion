@@ -1,4 +1,4 @@
-// Systems Rebellion 〜CROWN & BLOOD〜 ルールエンジン(ルール案 v0.2)
+// The Rebellion ―宿命と反逆― ルールエンジン(ルール案 v0.2)
 // DOMに触らない。ブラウザでは window.SR、Nodeでは require で使う。
 (function (root) {
   'use strict';

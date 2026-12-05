@@ -1,4 +1,6 @@
-# Systems Rebellion 〜CROWN & BLOOD〜(試作)
+# The Rebellion ―宿命と反逆―(試作)
+
+英題:The Rebellion ―CROWN & BLOOD―
 
 昼側と夜側の顔を持つカードで戦う、2人対戦カードゲームの試作版です。ブラウザでCPUと対戦できます。
 
