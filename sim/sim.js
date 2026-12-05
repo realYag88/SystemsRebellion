@@ -21,11 +21,11 @@ function faceTable(s) {
   }
 }
 
-const base = { startMedals: 0, handSize: 2 };
+const base = { startMedals: 1, handSize: 2 };
 const s1 = report('基本(強いCPU同士)', base, ['smart', 'smart']);
 faceTable(s1);
 report('強い vs ランダム', base, ['smart', 'random']);
 report('強い vs 反逆しない', base, ['smart', 'never']);
 report('強い vs いつも反逆', base, ['smart', 'always']);
-report('開始勲章1', { startMedals: 1, handSize: 2 }, ['smart', 'smart']);
-report('手札3枚', { startMedals: 0, handSize: 3 }, ['smart', 'smart']);
+report('開始勲章0', { startMedals: 0, handSize: 2 }, ['smart', 'smart']);
+report('手札3枚', { startMedals: 1, handSize: 3 }, ['smart', 'smart']);

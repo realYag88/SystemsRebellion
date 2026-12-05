@@ -18,7 +18,7 @@
     2: { n: 2, color: '#8a8580', day: { id: 'sinner', name: '罪人', short: '勲章+1・返り血+1', text: '勝ち負けに関係なく、勲章を1つ得て、返り血を1つ受ける。' },
          night: { id: 'martyr', name: '殉教者', short: '勝った方：勲章の代わりに返り血+2', text: '勝った方は、勲章を得る代わりに返り血を2つ受ける。' } },
     1: { n: 1, color: '#5d7d43', day: { id: 'commoner', name: '平民', short: '相手が暴君なら勝つ', text: '相手が暴君なら勝つ。' },
-         night: { id: 'agitator', name: '先導者', short: '場の昼側1枚を夜側に反転', text: '場の昼側のカード1枚を、夜側に反転する。' } },
+         night: { id: 'agitator', name: '先導者', short: '相手が昼側なら：相手の勲章を1つ奪う', text: '相手が昼側なら、勝ち負けに関係なく、相手の勲章を1つ奪う。' } },
   };
   const ROUNDS = 7;
   const ERA = {
@@ -53,7 +53,7 @@
 
   // ---- ゲームの状態 ----
   function newGame(opts, rng) {
-    opts = Object.assign({ startMedals: 0, handSize: 2 }, opts || {});
+    opts = Object.assign({ startMedals: 1, handSize: 2 }, opts || {});
     rng = rng || Math.random;
     const players = [0, 1].map(() => {
       const deck = shuffle([1, 2, 3, 4, 5, 6, 7], rng);
@@ -180,6 +180,13 @@
       if (ctx.medals[q] + medalGain[q] > 0) { medalGain[q] -= 1; medalGain[p] += 1; ev.push({ p, t: '拷問官：相手の勲章を1つ奪った' }); }
       else ev.push({ p, t: '拷問官：相手に勲章がなく、奪えなかった' });
     }
+    // 先導者：相手が昼側なら、勝ち負けに関係なく奪う
+    for (const p of [0, 1]) {
+      const q = other(p);
+      if (fid[p] !== 'agitator' || nul[p] || side[q] !== 'day') continue;
+      if (ctx.medals[q] + medalGain[q] > 0) { medalGain[q] -= 1; medalGain[p] += 1; ev.push({ p, t: '先導者：相手が昼側なので、勲章を1つ奪った' }); }
+      else ev.push({ p, t: '先導者：相手に勲章がなく、奪えなかった' });
+    }
     // 夜の返り血(医師でも無効にできない)。告発者は相手へ
     for (const p of [0, 1]) {
       if (side[p] !== 'night') continue;
@@ -191,7 +198,6 @@
     for (const p of [0, 1]) {
       if (nul[p]) continue;
       if (fid[p] === 'bishop') flips.push({ p, from: 'night', to: 'day' });
-      if (fid[p] === 'agitator') flips.push({ p, from: 'day', to: 'night' });
     }
     return { winner, val, medalGain, bloodGain, flips, ev, fid, nul };
   }
